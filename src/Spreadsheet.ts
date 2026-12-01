@@ -25,9 +25,17 @@ export class Spreadsheet {
    * @public
    */
   constructor(id: string | null = null) {
-    this.id = id;
-    this.file = id 
-      ? SpreadsheetApp.openById(id)
+    let cleanId = id ? id.trim() : null;
+    if (cleanId) {
+      const match = cleanId.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      if (match) {
+        cleanId = match[1];
+      }
+    }
+    
+    this.id = cleanId;
+    this.file = cleanId 
+      ? SpreadsheetApp.openById(cleanId)
       : SpreadsheetApp.getActiveSpreadsheet();
   }
 
