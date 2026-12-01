@@ -113,11 +113,27 @@ export class Worksheet {
   }
 
   /**
+   * Retorna o número total de linhas alocadas na aba (Conta as linhas em branco).
+   * @public
+   */
+  get max_rows(): number {
+    return this.sheet.getMaxRows();
+  }
+
+  /**
    * Retorna o número total de colunas alocadas na aba (Não conta as colunas em branco).
    * @public
    */
   get column_count(): number {
     return this.sheet.getLastColumn();
+  }
+
+  /**
+   * Retorna o número total de colunas alocadas na aba (Conta as colunas em branco).
+   * @public
+   */
+  get max_columns(): number {
+    return this.sheet.getMaxColumns();
   }
   
   // ==========================================
