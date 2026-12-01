@@ -474,6 +474,18 @@ export class Worksheet {
     const startRow = initialRange.getRow();
     const startCol = initialRange.getColumn();
 
+    const currentRows = this.sheet.getMaxRows();
+    const currentCols = this.sheet.getMaxColumns();
+    const requiredRows = startRow + numRows - 1;
+    const requiredCols = startCol + maxCols - 1;
+
+    if (requiredRows > currentRows) {
+      this.sheet.insertRowsAfter(currentRows, requiredRows - currentRows);
+    }
+    if (requiredCols > currentCols) {
+      this.sheet.insertColumnsAfter(currentCols, requiredCols - currentCols);
+    }
+
     const targetRange = this.sheet.getRange(startRow, startCol, numRows, maxCols);
 
     const normalizedMatrix = this._normalizeMatrix(values, maxCols);
