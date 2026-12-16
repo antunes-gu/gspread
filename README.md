@@ -1,8 +1,8 @@
-# JSspread 📊
+# gspread 📊
 
 [English](README.md) | [Português](README.pt-br.md)
 
-A modern, high-performance **Google Apps Script** library written in **TypeScript** and bundled with **Vite**. Inspired by Python's `gspread`, **JSspread** simplifies reading, writing, filtering, and manipulating Google Sheets data with strong typing, robust error handling, and blazing-fast in-memory operations.
+A modern, high-performance **Google Apps Script** library written in **TypeScript** and bundled with **Vite**. Inspired by Python's `gspread`, **gspread** simplifies reading, writing, filtering, and manipulating Google Sheets data with strong typing, robust error handling, and blazing-fast in-memory operations.
 
 ---
 
@@ -50,10 +50,10 @@ pnpm install
 
 ### 1. Opening a Spreadsheet & Accessing Worksheets
 ```typescript
-import { Spreadsheet } from "./Spreadsheet";
+import { open } from "@/index";
 
-// Open the active spreadsheet or specify an ID: Spreadsheet.openById("...")
-const ss = new Spreadsheet();
+// Open the active spreadsheet or specify an ID/URL: open("...")
+const ss = open();
 
 // Get or automatically create a sheet if it doesn't exist:
 const ws = ss.getOrCreate("Vendas");
@@ -85,7 +85,7 @@ const mapped = ws.getMappedRecords([
 
 #### `extract` (Slice columns by index or header name):
 ```typescript
-import { extract } from "./assets/Utils";
+import { extract } from "@/utils/utils";
 
 const rawData = ws.getAllValues();
 

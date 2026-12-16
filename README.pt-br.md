@@ -1,8 +1,8 @@
-# JSspread 📊
+# gspread 📊
 
 [English](README.md) | [Português](README.pt-br.md)
 
-Uma biblioteca para o **Google Apps Script**, desenvolvida em **TypeScript** e empacotada com **Vite**. Fortemente inspirada no `gspread` do Python, a **JSspread** simplifica a leitura, escrita, filtragem e manipulação de dados de planilhas do Google Sheets com tipagem estrita, alta tolerância a falhas e operações em memória extremamente rápidas.
+Uma biblioteca para o **Google Apps Script**, desenvolvida em **TypeScript** e empacotada com **Vite**. Fortemente inspirada no `gspread` do Python, a **gspread** simplifica a leitura, escrita, filtragem e manipulação de dados de planilhas do Google Sheets com tipagem estrita, alta tolerância a falhas e operações em memória extremamente rápidas.
 
 ---
 
@@ -50,10 +50,10 @@ pnpm install
 
 ### 1. Abrindo uma Planilha e Acessando Abas
 ```typescript
-import { Spreadsheet } from "./Spreadsheet";
+import { open } from "@/index";
 
-// Abre a planilha ativa ou especifica um ID: Spreadsheet.openById("...")
-const ss = new Spreadsheet();
+// Abre a planilha ativa ou especifica um ID/URL: open("...")
+const ss = open();
 
 // Obtém ou cria automaticamente a aba se ela não existir:
 const ws = ss.getOrCreate("Vendas");
@@ -85,7 +85,7 @@ const mapeado = ws.getMappedRecords([
 
 #### `extract` (Recorta colunas por índice ou nome):
 ```typescript
-import { extract } from "./assets/Utils";
+import { extract } from "@/utils/utils";
 
 const dadosBrutos = ws.getAllValues();
 
