@@ -1,5 +1,5 @@
-import { Worksheet } from './Worksheet.js';
-import { ExportFormat } from './assets/Schemas.js';
+import { Worksheet } from './Worksheet';
+import { ExportFormat } from '@/types/schemas';
 
 /**
  * Inicializa o objeto da Planilha.
@@ -14,17 +14,11 @@ export class Spreadsheet {
 
   /**
    * Inicializa o objeto da Planilha.
-   * 
-   * OBSERVAÇÃO: Esta classe atua como um "wrapper" (camada de abstração) que oferece 
-   * métodos customizados inspirados na biblioteca gspread do Python. Como o objeto 
-   * nativo do Google Apps Script é armazenado no atributo `this.file`, você ainda pode 
-   * utilizar qualquer método original da engine do Google acessando-o diretamente 
-   * (exemplo: `sh.file.addEditor('email@teste.com')`).
-   * 
-   * @param id - O ID da planilha. Se não fornecido, usa a planilha ativa.
+   *
+   * @param id - O ID ou URL da planilha. Se não fornecido, usa a planilha ativa.
    * @public
    */
-  constructor(id: string | null = null) {
+  constructor(id?: string | null) {
     let cleanId = id ? id.trim() : null;
     if (cleanId) {
       const match = cleanId.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
@@ -32,21 +26,26 @@ export class Spreadsheet {
         cleanId = match[1];
       }
     }
-    
+
     this.id = cleanId;
-    this.file = cleanId 
+    this.file = cleanId
       ? SpreadsheetApp.openById(cleanId)
       : SpreadsheetApp.getActiveSpreadsheet();
   }
 
-  // ==========================================
-  // Propriedades da Spreadsheet
-  // ==========================================
   /**
    * Retorna a URL direta da planilha.
    * @public
    */
   get url(): string {
+    return this.file.getUrl();
+  }
+
+  /**
+   * Retorna a URL direta da planilha.
+   * @public
+   */
+  getUrl(): string {
     return this.file.getUrl();
   }
 
@@ -59,18 +58,33 @@ export class Spreadsheet {
   }
 
   /**
+   * Retorna o título (nome) do arquivo da planilha.
+   * @public
+   */
+  getTitle(): string {
+    return this.file.getName();
+  }
+
+  /**
    * Retorna a 1ª worksheet do arquivo da planilha.
    * @public
    */
   get sheet1(): Worksheet {
+    return this.getSheet1();
+  }
+
+  /**
+   * Retorna a 1ª worksheet do arquivo da planilha.
+   * @public
+   */
+  getSheet1(): Worksheet {
     const sheets = this.file.getSheets();
-    if (sheets.length === 0) throw new Error("WorksheetNotFound: A planilha não possui abas.");
+    if (sheets.length === 0) {
+      throw new Error('WorksheetNotFound: A planilha não possui abas.');
+    }
     return new Worksheet(this, sheets[0]);
   }
 
-  // ==========================================
-  // Métodos Públicos
-  // ==========================================
   /** @public */
   worksheet(title: string): Worksheet {
     const sheet = this.file.getSheetByName(title);
@@ -82,35 +96,37 @@ export class Spreadsheet {
 
   /**
    * Retorna uma lista com todas as abas da planilha.
-   * 
+   *
    * @param exclude_hidden - Se true, ignora as abas ocultas.
    * @public
    */
-  worksheets(exclude_hidden: boolean = false): Worksheet[] {
+  worksheets(exclude_hidden?: boolean): Worksheet[] {
     let sheets = this.file.getSheets();
-    
+
     if (exclude_hidden) {
-      sheets = sheets.filter(sheet => !sheet.isSheetHidden());
+      sheets = sheets.filter((sheet) => !sheet.isSheetHidden());
     }
 
-    return sheets.map(sheet => new Worksheet(this, sheet));
+    return sheets.map((sheet) => new Worksheet(this, sheet));
   }
 
   /** @public */
   getWorksheet(index: number): Worksheet {
     const sheets = this.file.getSheets();
-    
+
     if (index < 0 || index >= sheets.length) {
-      throw new Error(`WorksheetNotFound: Não existe aba no índice ${index}. A planilha tem ${sheets.length} aba(s).`);
+      throw new Error(
+        `WorksheetNotFound: Não existe aba no índice ${index}. A planilha tem ${sheets.length} aba(s).`
+      );
     }
-    
+
     return new Worksheet(this, sheets[index]);
   }
 
   /** @public */
   getWorksheetById(id: number): Worksheet {
     const sheets = this.file.getSheets();
-    const sheet = sheets.find(s => s.getSheetId() === id);
+    const sheet = sheets.find((s) => s.getSheetId() === id);
 
     if (!sheet) {
       throw new Error(`WorksheetNotFound: Aba com Id '${id}' não encontrada.`);
@@ -120,33 +136,41 @@ export class Spreadsheet {
   }
 
   /** @public */
-  addWorksheet(title: string, rows: number = 1000, cols: number = 26, index: number | null = null): Worksheet {
+  addWorksheet(
+    title: string,
+    rows?: number,
+    cols?: number,
+    index?: number | null
+  ): Worksheet {
+    const targetRows = rows ?? 1000;
+    const targetCols = cols ?? 26;
+    const targetIndex = index ?? null;
     let sheet: GoogleAppsScript.Spreadsheet.Sheet;
 
     try {
-      if (index !== null) {
-        sheet = this.file.insertSheet(title, index);
+      if (targetIndex !== null) {
+        sheet = this.file.insertSheet(title, targetIndex);
       } else {
         sheet = this.file.insertSheet(title);
       }
-    } catch (e) {
-      throw new Error(`Erro ao criar aba: Já existe uma aba com o nome '${title}'.`);
+    } catch {
+      throw new Error(
+        `Erro ao criar aba: Já existe uma aba com o nome '${title}'.`
+      );
     }
 
-    // --- Ajusta a quantidade de linhas ---
     const currentRows = sheet.getMaxRows();
-    if (rows && rows < currentRows) {
-      sheet.deleteRows(rows + 1, currentRows - rows);
-    } else if (rows && rows > currentRows) {
-      sheet.insertRowsAfter(currentRows, rows - currentRows);
+    if (targetRows && targetRows < currentRows) {
+      sheet.deleteRows(targetRows + 1, currentRows - targetRows);
+    } else if (targetRows && targetRows > currentRows) {
+      sheet.insertRowsAfter(currentRows, targetRows - currentRows);
     }
 
-    // --- Ajusta a quantidade de colunas ---
     const currentCols = sheet.getMaxColumns();
-    if (cols && cols < currentCols) {
-      sheet.deleteColumns(cols + 1, currentCols - cols);
-    } else if (cols && cols > currentCols) {
-      sheet.insertColumnsAfter(currentCols, cols - currentCols);
+    if (targetCols && targetCols < currentCols) {
+      sheet.deleteColumns(targetCols + 1, currentCols - targetCols);
+    } else if (targetCols && targetCols > currentCols) {
+      sheet.insertColumnsAfter(currentCols, targetCols - currentCols);
     }
 
     return new Worksheet(this, sheet);
@@ -159,12 +183,16 @@ export class Spreadsheet {
       sheet = worksheet.sheet;
     } else if (typeof worksheet === 'string') {
       sheet = this.file.getSheetByName(worksheet);
-      
+
       if (!sheet) {
-        throw new Error(`WorksheetNotFound: Aba '${worksheet}' não encontrada para exclusão.`);
+        throw new Error(
+          `WorksheetNotFound: Aba '${worksheet}' não encontrada para exclusão.`
+        );
       }
     } else {
-      throw new Error("TypeError: O parâmetro deve ser uma string (nome da aba) ou um objeto Worksheet.");
+      throw new Error(
+        'TypeError: O parâmetro deve ser uma string (nome da aba) ou um objeto Worksheet.'
+      );
     }
 
     this.file.deleteSheet(sheet);
@@ -172,56 +200,70 @@ export class Spreadsheet {
 
   /**
    * Tenta acessar uma aba pelo título. Se ela não existir, cria e a retorna.
-   * 
+   *
    * @param title - O nome da aba desejada.
    * @param rows - (Opcional) Número de linhas caso a aba seja criada.
    * @param cols - (Opcional) Número de colunas caso a aba seja criada.
    * @param index - (Opcional) Posição da aba caso seja criada.
    * @public
    */
-  getOrCreate(title: string, rows: number = 1000, cols: number = 26, index: number | null = null): Worksheet {
+  getOrCreate(
+    title: string,
+    rows?: number,
+    cols?: number,
+    index?: number | null
+  ): Worksheet {
     try {
       return this.worksheet(title);
-    } catch (e) {
+    } catch {
       return this.addWorksheet(title, rows, cols, index);
     }
   }
 
   /**
    * Exporta a planilha (ou uma aba específica) no formato especificado.
-   * 
+   *
    * @param format - O formato de exportação (use ExportFormat).
    * @param worksheet - (Opcional) A aba específica que deseja exportar.
    * @returns O arquivo exportado.
    * @public
    */
-  export(format: string = ExportFormat.pdf, worksheet: Worksheet | null = null): GoogleAppsScript.Base.Blob {
-    if (!Object.values(ExportFormat).includes(format as ExportFormat)) {
-      throw new Error(`ValueError: Formato '${format}' inválido.`);
+  export(
+    format?: string,
+    worksheet?: Worksheet | null
+  ): GoogleAppsScript.Base.Blob {
+    const targetFormat = format ?? ExportFormat.pdf;
+    const targetWs = worksheet ?? null;
+
+    if (!Object.values(ExportFormat).includes(targetFormat as ExportFormat)) {
+      throw new Error(`ValueError: Formato '${targetFormat}' inválido.`);
     }
-    
-    let url = `https://docs.google.com/spreadsheets/d/${this.id}/export?format=${format}`;
-    
-    if (worksheet) {
-      url += `&gid=${worksheet.id}`;
+
+    let url = `https://docs.google.com/spreadsheets/d/${this.id}/export?format=${targetFormat}`;
+
+    if (targetWs) {
+      url += `&gid=${targetWs.id}`;
     }
 
     const options: GoogleAppsScript.URL_Fetch.URLFetchRequestOptions = {
       headers: { Authorization: `Bearer ${ScriptApp.getOAuthToken()}` },
-      muteHttpExceptions: true
+      muteHttpExceptions: true,
     };
 
     const response = UrlFetchApp.fetch(url, options);
 
     if (response.getResponseCode() !== 200) {
-      throw new Error(`Erro ao exportar planilha: ${response.getContentText()}`);
+      throw new Error(
+        `Erro ao exportar planilha: ${response.getContentText()}`
+      );
     }
 
     const blob = response.getBlob();
-    
-    const fileName = worksheet ? `${this.file.getName()} - ${worksheet.title}` : this.file.getName();
-    blob.setName(`${fileName}.${format}`);
-    
+    const fileName = targetWs
+      ? `${this.file.getName()} - ${targetWs.title}`
+      : this.file.getName();
+    blob.setName(`${fileName}.${targetFormat}`);
+
     return blob;
   }
 }
