@@ -1,17 +1,17 @@
 # Summary
 
-This package contains Typescript definitions for [JSspread](https://developers.google.com/apps-script/guides/libraries)
+This package contains Typescript definitions for [gs](https://developers.google.com/apps-script/guides/libraries)
 
 # Instalation
 
 ### 1) Add the package:
 
 ```
-npm i -S jsspread-types
+npm i -S gspread-types
 ```
 or
 ```
-yarn add --dev jsspread-types
+yarn add --dev gspread-types
 ```
 
 ### 2) Configure tsconfig.json:
@@ -19,7 +19,7 @@ yarn add --dev jsspread-types
 ```
 {
     "compilerOptions": {
-        "types" : ["jsspread-types", "google-apps-script"]
+        "types" : ["gspread-types", "google-apps-script"]
     }
 }
 ```

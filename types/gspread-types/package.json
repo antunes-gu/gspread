@@ -1,7 +1,7 @@
 {
-  "name": "jsspread-types",
+  "name": "gspread-types",
   "version": "1.0.0",
-  "description": "Typescript definitions for JSspread",
+  "description": "Typescript definitions for gs",
   "main": "index.js",
   "scripts": {},
   "keywords": [],
