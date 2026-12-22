@@ -207,3 +207,24 @@ export function getHourIndex(
   const offset = ((rawStart % 24) + 24) % 24;
   return (parsed - offset + 24) % 24;
 }
+
+/**
+ * Calcula o identificador da semana ISO-8601 no formato `W<NUMSEM>-<ANO>` (ex: "W51-2026").
+ *
+ * @param date - A data de referência.
+ * @returns A semana formatada no padrão ISO-8601 (ex: "W01-2027").
+ * @public
+ */
+export function getIsoWeek(date: Date): string {
+  const utc = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  // domingo é 0 e segunda..sábado são 1..6, mas na ISO-8601 a semana vai de segunda (1) a domingo (7), então 0 || 7 converte domingo para 7.
+  const dayNum = utc.getUTCDay() || 7;
+
+  utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
+
+  const isoYear = utc.getUTCFullYear();
+  const yearStart = Date.UTC(isoYear, 0, 1);
+  const week = Math.ceil(((utc.getTime() - yearStart) / 86400000 + 1) / 7);
+
+  return `W${String(week).padStart(2, '0')}-${isoYear}`;
+}

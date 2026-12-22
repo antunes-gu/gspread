@@ -27,10 +27,10 @@ export class Spreadsheet {
       }
     }
 
-    this.id = cleanId;
     this.file = cleanId
       ? SpreadsheetApp.openById(cleanId)
       : SpreadsheetApp.getActiveSpreadsheet();
+    this.id = cleanId || (this.file ? this.file.getId() : null);
   }
 
   /**

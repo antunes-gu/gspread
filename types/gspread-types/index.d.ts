@@ -85,6 +85,13 @@ declare namespace gspread {
         getHourIndex(value: any, startHour?: number, timeZone?: string): number;
 
         /**
+         * Calcula o identificador da semana ISO-8601 no formato `W<NUMSEM>-<ANO>` (ex: "W51-2026").
+         *
+         * @returns A semana formatada no padrão ISO-8601 (ex: "W01-2027").
+         */
+        getIsoWeek(date: Date): string;
+
+        /**
          * Calcula a data operacional de referência subtraindo a hora de início do turno.
          * Por padrão, o dia operacional inicia às 06:00 e encerra às 05:59:59 do dia seguinte.
          *

@@ -28,6 +28,8 @@ declare namespace google {
 
             getHourIndex(value: any, startHour?: number, timeZone?: string): void //number;
 
+            getIsoWeek(date: Date): void //string;
+
             getOperationalDate(value?: any, startHour?: number, iso?: boolean, timeZone?: string): void;
 
             parseHour(value: any, timeZone?: string): void;
