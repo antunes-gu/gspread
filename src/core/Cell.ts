@@ -1,3 +1,5 @@
+import { colToNumber } from '@/utils/utils';
+
 /**
  * Inicializa o objeto da célula.
  * @class
@@ -87,13 +89,8 @@ export class Cell {
       throw new Error(`ValueError: Notação A1 inválida '${label}'.`);
     }
 
-    const colStr = match[1];
+    const col = colToNumber(match[1]);
     const row = parseInt(match[2], 10);
-
-    let col = 0;
-    for (let i = 0; i < colStr.length; i++) {
-      col = col * 26 + (colStr.charCodeAt(i) - 64);
-    }
 
     return new Cell(row, col, value);
   }

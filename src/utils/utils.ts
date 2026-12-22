@@ -223,3 +223,66 @@ export function merge(
 
   return result;
 }
+
+/**
+ * Converte a letra de uma coluna do Sheets para seu número correspondente (começa em 1).
+ * Ex: "A" -> 1, "J" -> 10, "AA" -> 27.
+ *
+ * @param col - A letra da coluna (ex: "A", "J", "AA").
+ * @returns O número da coluna (base 1).
+ * @public
+ */
+export function colToNumber(col: string): number {
+  const norm = col.trim().toUpperCase();
+  let num = 0;
+
+  for (let i = 0; i < norm.length; i++) {
+    num = num * 26 + (norm.charCodeAt(i) - 64);
+  }
+
+  return num;
+}
+
+/**
+ * Lê o valor de uma célula em uma matriz 2D usando coordenadas reais da planilha (linha e coluna),
+ * compensando a célula de origem caso a matriz tenha sido lida de um intervalo específico.
+ *
+ * @param matrix - A matriz 2D lida da planilha.
+ * @param row - O número da linha na planilha (começa em 1).
+ * @param col - A letra ou número da coluna na planilha (ex: "K" ou 11).
+ * @param originRow - (Opcional) Linha inicial do intervalo lido. Padrão: 1.
+ * @param originCol - (Opcional) Coluna inicial do intervalo lido. Padrão: "A".
+ * @returns O valor da célula ou string vazia se estiver fora dos limites.
+ * @public
+ */
+export function getMatrixValue(
+  matrix: any[][],
+  row: number,
+  col: string | number,
+  originRow: number = 1,
+  originCol: string | number = 'A'
+): any {
+  const targetCol = typeof col === 'string' ? colToNumber(col) : col;
+  const startCol = typeof originCol === 'string' ? colToNumber(originCol) : originCol;
+
+  const rowIdx = row - originRow;
+  const colIdx = targetCol - startCol;
+
+  if (rowIdx < 0 || colIdx < 0) return '';
+
+  return matrix[rowIdx]?.[colIdx] ?? '';
+}
+
+/**
+ * Limpa um valor bruto de célula, removendo espaços extras de strings
+ * e convertendo null/undefined para string vazia.
+ *
+ * @param value - O valor bruto da célula.
+ * @returns O valor limpo (string aparada, string vazia ou o tipo original).
+ * @public
+ */
+export function cleanCell(value: unknown): any {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'string') return value.trim();
+  return value;
+}
