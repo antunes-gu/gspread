@@ -116,6 +116,22 @@ declare namespace gspread {
         normalizeTxt(text: any, cleanSeparators?: boolean): string;
 
         /**
+         * Limpa um valor bruto de célula, removendo espaços extras de strings
+         * e convertendo null/undefined para string vazia.
+         *
+         * @returns O valor limpo (string aparada, string vazia ou o tipo original).
+         */
+        cleanCell(value: unknown): any;
+
+        /**
+         * Converte a letra de uma coluna do Sheets para seu número correspondente (começa em 1).
+         * Ex: "A" -> 1, "J" -> 10, "AA" -> 27.
+         *
+         * @returns O número da coluna (base 1).
+         */
+        colToNumber(col: string): number;
+
+        /**
          * Sobrecarga 1: Extrai propriedades específicas de uma Lista de Objetos.
          */
         extract<T extends Record<string, any>>(data: T[], columns: (string | keyof T)[]): Partial<T>[];
@@ -124,6 +140,14 @@ declare namespace gspread {
          * Sobrecarga 2: Extrai colunas específicas de uma Matriz 2D (por índices ou nomes de cabeçalho).
          */
         extract(data: any[][], columns: (string | number)[], head?: number): any[][];
+
+        /**
+         * Lê o valor de uma célula em uma matriz 2D usando coordenadas reais da planilha (linha e coluna),
+         * compensando a célula de origem caso a matriz tenha sido lida de um intervalo específico.
+         *
+         * @returns O valor da célula ou string vazia se estiver fora dos limites.
+         */
+        getMatrixValue(matrix: any[][], row: number, col: string | number, originRow: number, originCol: string | number): any;
 
         /**
          * Sobrecarga 1: Mescla duas Listas de Objetos usando uma propriedade chave (LEFT JOIN).

@@ -36,7 +36,13 @@ declare namespace google {
 
             normalizeTxt(text: any, cleanSeparators?: boolean): void //string;
 
+            cleanCell(value: unknown): void //any;
+
+            colToNumber(col: string): void //number;
+
             extract<T extends Record<string, any>>(data: T[], columns: (string | keyof T)[]): void;
+
+            getMatrixValue(matrix: any[][], row: number, col: string | number, originRow: number, originCol: string | number): void //any;
 
             merge<T extends Record<string, any>, U extends Record<string, any>>(target: T[], source: U[], keyTarget: string | keyof T, keySource?: string | keyof U): void;
 
