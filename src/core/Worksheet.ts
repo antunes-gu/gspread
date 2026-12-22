@@ -223,7 +223,7 @@ export class Worksheet {
    */
   getAllValues(): any[][] {
     const data = this.sheet.getDataRange().getValues();
-    if (data.length === 0 || (data.length === 1 && data[0][0] === '')) {
+    if (data.length === 0 || (data.length === 1 && data[0].every((cell) => cell === ''))) {
       return [];
     }
 
@@ -462,9 +462,7 @@ export class Worksheet {
     const valueInputOption = this._verifyInputOption(options?.valueInputOption);
 
     const rowCount = rows.length;
-    const maxColumns = Math.max(
-      ...rows.map((r) => (Array.isArray(r) ? r.length : 0))
-    );
+    const maxColumns = this._getMaxColumns(rows);
 
     this.sheet.insertRowsBefore(index, rowCount);
 
@@ -527,9 +525,7 @@ export class Worksheet {
     );
 
     const rowCount = rows.length;
-    const maxColumns = Math.max(
-      ...rows.map((r) => (Array.isArray(r) ? r.length : 0))
-    );
+    const maxColumns = this._getMaxColumns(rows);
     const lastRow = this.sheet.getLastRow();
 
     if (insertDataOption === InsertDataOption.insert_rows && lastRow > 0) {
@@ -562,9 +558,7 @@ export class Worksheet {
     const valueInputOption = this._verifyInputOption(options?.valueInputOption);
 
     const numRows = values.length;
-    const maxCols = Math.max(
-      ...values.map((r) => (Array.isArray(r) ? r.length : 0))
-    );
+    const maxCols = this._getMaxColumns(values);
 
     const initialRange = this.sheet.getRange(range);
     const startRow = initialRange.getRow();
@@ -936,6 +930,17 @@ export class Worksheet {
     }
 
     return true;
+  }
+
+  private _getMaxColumns(matrix: any[][]): number {
+    let maxCols = 0;
+    for (let i = 0; i < matrix.length; i++) {
+      const row = matrix[i];
+      if (Array.isArray(row) && row.length > maxCols) {
+        maxCols = row.length;
+      }
+    }
+    return maxCols;
   }
 
   private _normalizeMatrix(matrix: any[][], maxColumns: number): any[][] {
