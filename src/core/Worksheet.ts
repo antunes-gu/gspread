@@ -680,7 +680,7 @@ export class Worksheet {
     } else {
       cellValue =
         renderOption === ValueRenderOption.formatted ||
-        renderOption === 'FORMATTED_VALUE'
+          renderOption === 'FORMATTED_VALUE'
           ? range.getDisplayValue()
           : range.getValue();
     }
@@ -820,16 +820,19 @@ export class Worksheet {
     const currentRows = this.sheet.getMaxRows();
     const currentCols = this.sheet.getMaxColumns();
 
-    if (rows < currentRows) {
-      this.sheet.deleteRows(rows + 1, currentRows - rows);
-    } else if (rows > currentRows) {
-      this.sheet.insertRowsAfter(currentRows, rows - currentRows);
+    const targetRows = Math.max(rows, this.sheet.getFrozenRows() + 1);
+    const targetCols = Math.max(cols, this.sheet.getFrozenColumns() + 1);
+
+    if (targetRows < currentRows) {
+      this.sheet.deleteRows(targetRows + 1, currentRows - targetRows);
+    } else if (targetRows > currentRows) {
+      this.sheet.insertRowsAfter(currentRows, targetRows - currentRows);
     }
 
-    if (cols < currentCols) {
-      this.sheet.deleteColumns(cols + 1, currentCols - cols);
-    } else if (cols > currentCols) {
-      this.sheet.insertColumnsAfter(currentCols, cols - currentCols);
+    if (targetCols < currentCols) {
+      this.sheet.deleteColumns(targetCols + 1, currentCols - targetCols);
+    } else if (targetCols > currentCols) {
+      this.sheet.insertColumnsAfter(currentCols, targetCols - currentCols);
     }
 
     return this;
